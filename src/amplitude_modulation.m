@@ -212,7 +212,7 @@ classdef amplitude_modulation < matlab.apps.AppBase
                 u = c .* (1 + a * mn);
                 p = max(0, u);
                 y = envelope(p, 30, 'peak');
-                r = 2 * (y - 1) / a;
+                r = (y / Ac - 1) / a * abs(max(m));   % envelope = Ac(1 + a*mn), undo the normalisation
                 R = fftshift(fft(r));
         
                 % Plot signals

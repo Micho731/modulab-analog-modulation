@@ -74,6 +74,7 @@ classdef phase_modulation < matlab.apps.AppBase
             up = pmmod(m,fc,fs,kp);
             rp = pmdemod(up,fc,fs,kp);
             plot(app.UIAxes_7,t,rp);axis(app.UIAxes_7,[0 cyc/fm -Am Am]);
+            title(app.UIAxes_7, 'Demodulated Signal'); ylabel(app.UIAxes_7, 'm(t)');
 
         end
     end

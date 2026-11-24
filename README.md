@@ -11,7 +11,7 @@ An interactive MATLAB App Designer application for exploring analog modulation: 
 | Scheme | Modulation | Demodulation | Recovered message |
 | --- | --- | --- | --- |
 | DSB-SC | Message × carrier | Coherent detection + 8th-order IIR low-pass | Matches the message |
-| DSB-LC (conventional AM) | Carrier × (1 + a·m(t)) | Envelope detection | Correct shape, 2× amplitude (see Engineering notes) |
+| DSB-LC (conventional AM) | Carrier × (1 + a·m(t)) | Envelope detection | Matches the message |
 | LSSB | m·cos − m̂·sin form, lower sideband | Coherent detection + low-pass | Matches the message |
 | USSB | Upper sideband | Coherent detection + low-pass | Matches the message |
 | FM | `fmmod`, deviation kf | `fmdemod` | Matches the message |
@@ -46,11 +46,8 @@ flowchart LR
 
 - **Coherent detection for DSB-SC and SSB.** The received signal is multiplied by the carrier again and passed through an 8th-order low-pass IIR filter (`designfilt`), scaled by 2/Ac² to restore the original amplitude.
 - **SSB by the phasing method.** `m·cos(ωc·t) ± m̂·sin(ωc·t)`, with m̂ the 90°-shifted message, keeps only one sideband: the plus sign gives the lower sideband, the minus sign the upper.
-- **DSB-LC amplitude.** The envelope detector output is computed as `2(y − 1)/a`. The envelope of `Ac(1 + a·mₙ)` is `y = Ac(1 + a·mₙ)`, so for Ac = 1 this returns `2·mₙ`: the right waveform, but twice the normalised message. In the DSB-LC result above, the recovered signal reaches ±2 for a ±1 message. Using `(y/Ac − 1)/a × Am` would match the original amplitude.
-- **Label slip.** In the PM window, the bottom plot shows the demodulated signal but is titled "Modulated Signal".
+- **DSB-LC envelope detection.** The envelope of `Ac(1 + a·mₙ)` with `mₙ = m/max|m|` is divided by Ac, offset by 1 and scaled by `max|m|/a`, which returns the original message at its original amplitude. This needs a ≤ 1, otherwise the envelope folds over (over-modulation).
 - **Signal length.** Each run builds 20 s of signal at `fs` (200,001 samples at 10 kHz), which gives sharp spectra but makes large `fs` values slow.
-
-The code is kept as originally written; these notes document what to change.
 
 ## Repository layout
 
@@ -72,11 +69,11 @@ The code is kept as originally written; these notes document what to change.
 
 ## Challenges and fixes
 
+- **Getting the AM envelope detector to the right amplitude.** The envelope detector sees `Ac(1 + a·mₙ)`, so the output has to be divided by Ac, offset by 1 and scaled back by `max|m|/a`; any one of those steps missing shows up as a recovered message at the wrong amplitude.
 - **Packaging as a standalone app.** The app was compiled with MATLAB Compiler, but on the test PC the installed app failed with a missing MATLAB Runtime 9.10 error (`mclmcrrt9_10.dll`). The runtime version must match the MATLAB release used to compile, so the fix is to install the matching MATLAB Runtime or recompile with the installed version. The installer is not included here; run the app from MATLAB instead.
 
 ## Limitations and next steps
 
-- Fix the DSB-LC amplitude scaling and the PM plot title.
 - Add noise (AWGN) and show its effect on each scheme, comparing AM and FM noise performance.
 - Add the carrier plots and spectra to the FM and PM windows, as in the AM window.
 - Package a standalone app again, built against a matching MATLAB Runtime.
