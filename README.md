@@ -11,7 +11,7 @@ An interactive MATLAB App Designer application for exploring analog modulation: 
 | Scheme | Modulation | Demodulation | Recovered message |
 | --- | --- | --- | --- |
 | DSB-SC | Message × carrier | Coherent detection + 8th-order IIR low-pass | Matches the message |
-| DSB-LC (conventional AM) | Carrier × (1 + a·m(t)) | Envelope detection | Matches the message |
+| DSB-LC (conventional AM) | Carrier × (1 + a·m(t)) | Envelope detection | Matches the message in amplitude, with a small delay from the smoothing filter |
 | LSSB | m·cos − m̂·sin form, lower sideband | Coherent detection + low-pass | Matches the message |
 | USSB | Upper sideband | Coherent detection + low-pass | Matches the message |
 | FM | `fmmod`, deviation kf | `fmdemod` | Matches the message |
